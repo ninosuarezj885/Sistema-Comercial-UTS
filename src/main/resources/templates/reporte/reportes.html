@@ -1,0 +1,171 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reportes - Sistema Comercial UTS</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f1f4f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: #172554;
+            color: white;
+            padding: 22px 35px;
+        }
+
+        header h1 {
+            font-size: 24px;
+            margin-bottom: 6px;
+        }
+
+        header p {
+            color: #cbd5e1;
+            font-size: 14px;
+        }
+
+        .contenedor {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .encabezado {
+            margin-bottom: 25px;
+        }
+
+        .encabezado h2 {
+            font-size: 25px;
+            margin-bottom: 8px;
+        }
+
+        .encabezado p {
+            color: #64748b;
+        }
+
+        .tarjetas {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 22px;
+        }
+
+        .tarjeta {
+            background: white;
+            padding: 27px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+            border: 1px solid #e2e8f0;
+        }
+
+        .tarjeta h3 {
+            font-size: 19px;
+            margin-bottom: 12px;
+            color: #172554;
+        }
+
+        .tarjeta p {
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.5;
+            min-height: 43px;
+            margin-bottom: 22px;
+        }
+
+        .boton {
+            display: inline-block;
+            background: #1d4ed8;
+            color: white;
+            text-decoration: none;
+            padding: 11px 17px;
+            border-radius: 7px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .boton:hover {
+            background: #1e40af;
+        }
+
+        .volver {
+            display: inline-block;
+            margin-top: 30px;
+            color: #1d4ed8;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .volver:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Sistema Comercial UTS</h1>
+        <p>Módulo de generación de reportes</p>
+    </header>
+
+    <main class="contenedor">
+
+        <section class="encabezado">
+            <h2>Reportes del sistema</h2>
+            <p>Selecciona el reporte que deseas generar y descargar en formato PDF.</p>
+        </section>
+
+        <section class="tarjetas">
+
+            <article class="tarjeta">
+                <h3>Reporte de clientes</h3>
+                <p>Consulta el listado de clientes registrados en el sistema.</p>
+                <a class="boton" th:href="@{/reportes/clientes}">
+                    Descargar PDF
+                </a>
+            </article>
+
+            <article class="tarjeta">
+                <h3>Reporte de productos</h3>
+                <p>Consulta los productos, sus códigos y sus valores registrados.</p>
+                <a class="boton" th:href="@{/reportes/productos}">
+                    Descargar PDF
+                </a>
+            </article>
+
+            <article class="tarjeta">
+                <h3>Reporte de proveedores</h3>
+                <p>Consulta la información de los proveedores registrados.</p>
+                <a class="boton" th:href="@{/reportes/proveedores}">
+                    Descargar PDF
+                </a>
+            </article>
+
+            <article class="tarjeta">
+                <h3>Reporte de ventas</h3>
+                <p>Consulta las ventas, clientes, usuarios y valores registrados.</p>
+                <a class="boton" th:href="@{/reportes/ventas}">
+                    Descargar PDF
+                </a>
+            </article>
+
+        </section>
+
+        <a class="volver" th:href="@{/home}">
+            Volver al inicio
+        </a>
+
+    </main>
+
+</body>
+</html>

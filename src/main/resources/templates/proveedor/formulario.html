@@ -1,0 +1,138 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulario de Proveedores | UTS</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+        body {
+            background: #f4f6f9;
+            font-family: Arial, sans-serif;
+        }
+
+        .formulario {
+            max-width: 700px;
+            margin: 50px auto;
+            padding: 35px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        h2 {
+            color: #172b4d;
+            font-weight: bold;
+        }
+
+        .form-label {
+            font-weight: bold;
+            color: #444;
+        }
+
+        .btn-primary {
+            background: #172b4d;
+            border-color: #172b4d;
+        }
+
+        .btn-primary:hover {
+            background: #28446c;
+            border-color: #28446c;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="formulario">
+
+        <h2 class="mb-2"
+            th:text="${proveedor != null and proveedor.nit != null} ?
+            'Editar proveedor' : 'Registrar proveedor'">
+            Registrar proveedor
+        </h2>
+
+        <p class="text-muted mb-4">
+            Complete la información del proveedor.
+        </p>
+
+        <form th:action="@{/proveedores/guardar}" method="post">
+
+            <div class="mb-3">
+                <label class="form-label">NIT</label>
+
+                <input type="number"
+                       name="nit"
+                       class="form-control"
+                       th:value="${proveedor != null ? proveedor.nit : ''}"
+                       th:readonly="${proveedor != null and proveedor.nit != null}"
+                       required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Nombre del proveedor</label>
+
+                <input type="text"
+                       name="nombre"
+                       class="form-control"
+                       maxlength="255"
+                       th:value="${proveedor != null ? proveedor.nombre : ''}"
+                       required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Dirección</label>
+
+                <input type="text"
+                       name="direccion"
+                       class="form-control"
+                       maxlength="255"
+                       th:value="${proveedor != null ? proveedor.direccion : ''}">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Ciudad</label>
+
+                <input type="text"
+                       name="ciudad"
+                       class="form-control"
+                       maxlength="60"
+                       th:value="${proveedor != null ? proveedor.ciudad : ''}">
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label">Teléfono</label>
+
+                <input type="text"
+                       name="telefono"
+                       class="form-control"
+                       maxlength="255"
+                       th:value="${proveedor != null ? proveedor.telefono : ''}">
+            </div>
+
+            <div class="d-flex gap-2">
+
+                <button type="submit" class="btn btn-primary">
+                    Guardar proveedor
+                </button>
+
+                <a th:href="@{/proveedores}" class="btn btn-secondary">
+                    Cancelar
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>
