@@ -1,9 +1,8 @@
 
 package uts.edu.java.corte3.controlador;
 
-import jakarta.servlet.http.HttpSession;
-
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -40,10 +39,9 @@ public class UsuarioController {
     }
 
     @GetMapping("/cambiar-clave")
-    public String mostrarCambiarClave(HttpSession session) {
-        Usuario usuario = (Usuario) session.getAttribute("usuarioLogueado");
+    public String mostrarCambiarClave(Authentication authentication) {
 
-        if (usuario == null) {
+        if (authentication == null) {
             return "redirect:/login";
         }
 
@@ -55,23 +53,23 @@ public class UsuarioController {
             @RequestParam String claveActual,
             @RequestParam String claveNueva,
             @RequestParam String confirmarClave,
-            HttpSession session,
+            Authentication authentication,
             Model model) {
 
-        Usuario usuario = (Usuario) session.getAttribute("usuarioLogueado");
-
-        if (usuario == null) {
+        if (authentication == null) {
             return "redirect:/login";
         }
 
         if (claveActual.isBlank() || claveNueva.isBlank()
                 || confirmarClave.isBlank()) {
-            model.addAttribute("error", "Todos los campos son obligatorios.");
+            model.addAttribute("error",
+                    "Todos los campos son obligatorios.");
             return "usuario/cambiar-clave";
         }
 
         if (!claveNueva.equals(confirmarClave)) {
-            model.addAttribute("error", "Las contraseñas nuevas no coinciden.");
+            model.addAttribute("error",
+                    "Las contraseñas nuevas no coinciden.");
             return "usuario/cambiar-clave";
         }
 
@@ -82,15 +80,16 @@ public class UsuarioController {
         }
 
         boolean cambioExitoso = usuarioServicio.cambiarClave(
-                usuario.getNombreUsuario(), claveActual, claveNueva);
+                authentication.getName(),
+                claveActual,
+                claveNueva
+        );
 
         if (!cambioExitoso) {
-            model.addAttribute("error", "La contraseña actual es incorrecta.");
+            model.addAttribute("error",
+                    "La contraseña actual es incorrecta.");
             return "usuario/cambiar-clave";
         }
-
-        usuario.setClave(claveNueva);
-        session.setAttribute("usuarioLogueado", usuario);
 
         model.addAttribute("mensaje",
                 "Tu contraseña fue actualizada correctamente.");

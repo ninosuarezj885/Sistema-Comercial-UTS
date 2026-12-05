@@ -1,11 +1,11 @@
+
 package uts.edu.java.corte3.controlador;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import jakarta.servlet.http.HttpSession;
-
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
@@ -23,6 +23,7 @@ import uts.edu.java.corte3.modelo.Venta;
 import uts.edu.java.corte3.servicio.ClienteServicio;
 import uts.edu.java.corte3.servicio.DetalleVentaServicio;
 import uts.edu.java.corte3.servicio.ProductoServicio;
+import uts.edu.java.corte3.servicio.UsuarioServicio;
 import uts.edu.java.corte3.servicio.VentaServicio;
 
 @Controller
@@ -40,6 +41,9 @@ public class VentaController {
 
     @Autowired
     private DetalleVentaServicio detalleVentaServicio;
+
+    @Autowired
+    private UsuarioServicio usuarioServicio;
 
     @GetMapping
     public String listarVentas(Model model) {
@@ -64,7 +68,7 @@ public class VentaController {
             @RequestParam("cedulaCliente") Integer cedulaCliente,
             @RequestParam("idProductos") List<Integer> idProductos,
             @RequestParam("cantidades") List<Integer> cantidades,
-            HttpSession session,
+            Authentication authentication,
             RedirectAttributes redirectAttributes) {
 
         try {
@@ -77,11 +81,16 @@ public class VentaController {
 
             Cliente cliente = clienteServicio.buscarPorCedula(cedulaCliente);
 
-            Usuario usuario = (Usuario) session.getAttribute("usuarioLogueado");
+            Usuario usuario = null;
+
+            if (authentication != null) {
+                usuario = usuarioServicio.buscarPorNombreUsuario(
+                        authentication.getName());
+            }
 
             if (cliente == null || usuario == null) {
                 redirectAttributes.addFlashAttribute(
-                        "error", "No se encontró el cliente o el usuario de la sesión.");
+                        "error", "No se encontró el cliente o el usuario autenticado.");
                 return "redirect:/ventas/nueva";
             }
 
@@ -105,7 +114,8 @@ public class VentaController {
                     continue;
                 }
 
-                Producto producto = productoServicio.buscarPorCodigo(idProductos.get(i));
+                Producto producto = productoServicio.buscarPorCodigo(
+                        idProductos.get(i));
 
                 if (producto == null) {
                     redirectAttributes.addFlashAttribute(

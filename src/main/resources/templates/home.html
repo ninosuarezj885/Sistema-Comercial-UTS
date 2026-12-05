@@ -1,6 +1,7 @@
 
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
 <head>
     <meta charset="UTF-8">
@@ -17,7 +18,6 @@
             --verde-medio: #0B8050;
             --amarillo: #F7D116;
             --amarillo-claro: #FFF8D6;
-            --blanco: #FFFFFF;
             --fondo: #F4F7F5;
             --texto: #26332D;
             --gris: #718078;
@@ -34,8 +34,6 @@
             background: var(--fondo);
             color: var(--texto);
         }
-
-        /* MENÚ LATERAL */
 
         .sidebar {
             width: 260px;
@@ -110,13 +108,34 @@
             background: rgba(0,0,0,0.13);
         }
 
-        .logout {
-            color: #FFE0A3 !important;
+        /* FORMULARIO DE CERRAR SESIÓN */
+        .logout-form {
+            display: block;
+            width: 100%;
             margin-top: 15px;
-            border-top: 1px solid rgba(255,255,255,0.12);
+            padding: 0;
         }
 
-        /* CONTENIDO PRINCIPAL */
+        /* BOTÓN DE CERRAR SESIÓN */
+        .logout {
+            display: block;
+            width: 100%;
+            padding: 12px 20px;
+            color: #FFE0A3;
+            text-align: left;
+            background: transparent;
+            border: none;
+            border-top: 1px solid rgba(255,255,255,0.12);
+            border-left: 3px solid transparent;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .logout:hover {
+            background: var(--verde-medio);
+            color: white;
+            border-left: 3px solid var(--amarillo);
+        }
 
         .main-content {
             margin-left: 260px;
@@ -154,8 +173,6 @@
         .content {
             padding: 30px;
         }
-
-        /* BIENVENIDA */
 
         .welcome {
             position: relative;
@@ -217,8 +234,6 @@
             border-left: 5px solid var(--amarillo);
         }
 
-        /* TARJETAS */
-
         .module-card {
             background: white;
             border-radius: 12px;
@@ -276,8 +291,6 @@
             color: var(--verde-medio);
         }
 
-        /* PIE DE PÁGINA */
-
         .footer {
             text-align: center;
             padding: 20px;
@@ -290,8 +303,6 @@
         .footer strong {
             color: var(--verde);
         }
-
-        /* RESPONSIVE */
 
         @media (max-width: 768px) {
             .sidebar {
@@ -355,17 +366,14 @@
 <aside class="sidebar">
 
     <div class="brand">
-
         <img th:src="@{/img/logo-sistema-uts.png}"
              alt="Logo Sistema Comercial UTS">
 
         <p>SISTEMA COMERCIAL</p>
         <small>Proyecto Corte 3</small>
-
     </div>
 
     <div class="menu-title">Menú principal</div>
-
     <a th:href="@{/home}">Inicio</a>
 
     <div class="menu-title">Mantenimiento</div>
@@ -379,12 +387,12 @@
 
         <a th:href="@{/clientes}">Clientes</a>
 
-        <a th:if="${session.usuarioLogueado.tipoUsuario == 'Administrador'}"
+        <a sec:authorize="hasRole('ADMINISTRADOR')"
            th:href="@{/proveedores}">Proveedores</a>
 
         <a th:href="@{/productos}">Productos</a>
 
-        <a th:if="${session.usuarioLogueado.tipoUsuario == 'Administrador'}"
+        <a sec:authorize="hasRole('ADMINISTRADOR')"
            th:href="@{/usuarios}">Usuarios</a>
 
     </div>
@@ -397,13 +405,11 @@
     </a>
 
     <div class="collapse submenu" id="menuVentas">
-
         <a th:href="@{/ventas}">Registrar venta</a>
         <a th:href="@{/detalleventas}">Detalle de ventas</a>
-
     </div>
 
-    <div th:if="${session.usuarioLogueado.tipoUsuario == 'Administrador'}">
+    <div sec:authorize="hasRole('ADMINISTRADOR')">
 
         <div class="menu-title">Consultas</div>
 
@@ -413,9 +419,7 @@
         </a>
 
         <div class="collapse submenu" id="menuReportes">
-
             <a th:href="@{/reportes}">Generar reportes</a>
-
         </div>
 
         <div class="menu-title">Administración</div>
@@ -426,16 +430,14 @@
         </a>
 
         <div class="collapse submenu" id="menuConfiguracion">
-
             <a th:href="@{/usuarios/cambiar-clave}">
                 Cambiar contraseña
             </a>
-
         </div>
 
     </div>
 
-    <div th:if="${session.usuarioLogueado.tipoUsuario == 'Vendedor'}">
+    <div sec:authorize="hasRole('VENDEDOR')">
 
         <div class="menu-title">Mi cuenta</div>
 
@@ -445,7 +447,12 @@
 
     </div>
 
-    <a th:href="@{/logout}" class="logout">Cerrar sesión</a>
+    <!-- CERRAR SESIÓN -->
+    <form th:action="@{/logout}" method="post" class="logout-form">
+        <button type="submit" class="logout">
+            Cerrar sesión
+        </button>
+    </form>
 
 </aside>
 
@@ -458,14 +465,16 @@
         <div class="user-info">
 
             Usuario:
-            <strong th:text="${session.usuarioLogueado.nombreUsuario}">
-                Usuario
-            </strong>
+            <strong sec:authentication="name">Usuario</strong>
 
             |
 
-            <span th:text="${session.usuarioLogueado.tipoUsuario}">
-                Tipo de usuario
+            <span sec:authorize="hasRole('ADMINISTRADOR')">
+                Administrador
+            </span>
+
+            <span sec:authorize="hasRole('VENDEDOR')">
+                Vendedor
             </span>
 
         </div>
@@ -484,10 +493,8 @@
             </p>
 
             <p class="fecha">
-
                 Fecha y hora:
                 <strong id="fechaHora"></strong>
-
             </p>
 
         </div>
@@ -497,159 +504,79 @@
         <div class="row g-4">
 
             <div class="col-md-6 col-lg-4">
-
                 <div class="module-card">
-
                     <div class="module-icon">C</div>
-
                     <h5>Clientes</h5>
-
-                    <p>
-                        Consulta y registro de clientes del sistema.
-                    </p>
-
-                    <a th:href="@{/clientes}">
-                        Ingresar al módulo
-                    </a>
-
+                    <p>Consulta y registro de clientes del sistema.</p>
+                    <a th:href="@{/clientes}">Ingresar al módulo</a>
                 </div>
-
             </div>
 
             <div class="col-md-6 col-lg-4"
-                 th:if="${session.usuarioLogueado.tipoUsuario == 'Administrador'}">
-
+                 sec:authorize="hasRole('ADMINISTRADOR')">
                 <div class="module-card">
-
                     <div class="module-icon">P</div>
-
                     <h5>Proveedores</h5>
-
-                    <p>
-                        Gestión de información de proveedores comerciales.
-                    </p>
-
-                    <a th:href="@{/proveedores}">
-                        Ingresar al módulo
-                    </a>
-
+                    <p>Gestión de información de proveedores comerciales.</p>
+                    <a th:href="@{/proveedores}">Ingresar al módulo</a>
                 </div>
-
             </div>
 
             <div class="col-md-6 col-lg-4">
-
                 <div class="module-card">
-
                     <div class="module-icon">I</div>
-
                     <h5>Productos</h5>
-
-                    <p>
-                        Consulta de productos y precios del inventario.
-                    </p>
-
-                    <a th:href="@{/productos}">
-                        Ingresar al módulo
-                    </a>
-
+                    <p>Consulta de productos y precios del inventario.</p>
+                    <a th:href="@{/productos}">Ingresar al módulo</a>
                 </div>
-
             </div>
 
             <div class="col-md-6 col-lg-4">
-
                 <div class="module-card">
-
                     <div class="module-icon">V</div>
-
                     <h5>Ventas</h5>
-
-                    <p>
-                        Registro y consulta de las operaciones de venta.
-                    </p>
-
-                    <a th:href="@{/ventas}">
-                        Ingresar al módulo
-                    </a>
-
+                    <p>Registro y consulta de las operaciones de venta.</p>
+                    <a th:href="@{/ventas}">Ingresar al módulo</a>
                 </div>
-
             </div>
 
             <div class="col-md-6 col-lg-4"
-                 th:if="${session.usuarioLogueado.tipoUsuario == 'Administrador'}">
-
+                 sec:authorize="hasRole('ADMINISTRADOR')">
                 <div class="module-card">
-
                     <div class="module-icon">U</div>
-
                     <h5>Usuarios</h5>
-
-                    <p>
-                        Administración de los usuarios del sistema.
-                    </p>
-
-                    <a th:href="@{/usuarios}">
-                        Ingresar al módulo
-                    </a>
-
+                    <p>Administración de los usuarios del sistema.</p>
+                    <a th:href="@{/usuarios}">Ingresar al módulo</a>
                 </div>
-
             </div>
 
             <div class="col-md-6 col-lg-4"
-                 th:if="${session.usuarioLogueado.tipoUsuario == 'Administrador'}">
-
+                 sec:authorize="hasRole('ADMINISTRADOR')">
                 <div class="module-card">
-
                     <div class="module-icon">R</div>
-
                     <h5>Reportes</h5>
-
-                    <p>
-                        Consulta de información y generación de reportes.
-                    </p>
-
-                    <a th:href="@{/reportes}">
-                        Ingresar al módulo
-                    </a>
-
+                    <p>Consulta de información y generación de reportes.</p>
+                    <a th:href="@{/reportes}">Ingresar al módulo</a>
                 </div>
-
             </div>
 
-            <div class="col-md-6 col-lg-4"
-                 th:if="${session.usuarioLogueado.tipoUsuario == 'Administrador'}">
-
+            <div class="col-md-6 col-lg-4">
                 <div class="module-card">
-
                     <div class="module-icon">A</div>
-
                     <h5>Configuración</h5>
-
-                    <p>
-                        Configuración de la cuenta y cambio de contraseña.
-                    </p>
-
+                    <p>Configuración de la cuenta y cambio de contraseña.</p>
                     <a th:href="@{/usuarios/cambiar-clave}">
                         Ingresar al módulo
                     </a>
-
                 </div>
-
             </div>
 
         </div>
 
         <footer class="footer">
-
             <strong>Unidades Tecnológicas de Santander</strong><br>
-
             Programación en Java | Proyecto Corte 3<br>
-
             Profesor: Carlos Adolfo Beltrán Castro
-
         </footer>
 
     </section>
@@ -659,9 +586,7 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 <script>
-
     function actualizarFechaHora() {
-
         const ahora = new Date();
 
         const opciones = {
@@ -679,9 +604,7 @@
     }
 
     actualizarFechaHora();
-
     setInterval(actualizarFechaHora, 1000);
-
 </script>
 
 </body>
