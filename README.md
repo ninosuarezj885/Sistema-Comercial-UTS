@@ -134,3 +134,9 @@ En la carpeta `Documentacion` se encuentran los siguientes archivos:
 Unidades Tecnológicas de Santander (UTS).
 
 Proyecto académico – Programación Java.
+
+## 12. Video de sustentación
+
+En el siguiente enlace se encuentra el video de sustentación del proyecto:
+
+https://youtu.be/ZoLmRz_-13E?si=iPmlzuLcRXFFiU6n 
